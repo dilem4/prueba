@@ -11,10 +11,12 @@ import {
   Calendar,
   Target,
   MessageCircle,
-  CalendarCheck
+  CalendarCheck,
+  Heart
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useFavorites } from "@/hooks/useFavorites";
 import { allProjects } from "@/data/projects";
 
 const categoryIcons: Record<string, typeof Building2> = {
@@ -26,6 +28,7 @@ const categoryIcons: Record<string, typeof Building2> = {
 
 export default function Gallery() {
   const { user } = useAuth();
+  const { isFavorite, toggleFavorite, isPending } = useFavorites();
 
   return (
     <div className="min-h-screen bg-background">
@@ -130,6 +133,30 @@ export default function Gallery() {
                         );
                       })()}
                     </div>
+                    
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className={cn(
+                        "absolute top-4 right-4",
+                        "bg-white/10 backdrop-blur-sm border border-white/20",
+                        isFavorite(project.slug) && "bg-rose-500/20 border-rose-400/40"
+                      )}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleFavorite(project.slug);
+                      }}
+                      disabled={isPending}
+                      data-testid={`button-favorite-${project.slug}`}
+                    >
+                      <Heart 
+                        className={cn(
+                          "w-4 h-4",
+                          isFavorite(project.slug) ? "fill-rose-400 text-rose-400" : "text-white/80"
+                        )} 
+                      />
+                    </Button>
                   </div>
 
                   <div className="p-6 space-y-4">

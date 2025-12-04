@@ -1,6 +1,7 @@
 import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   Zap, 
   ArrowLeft, 
@@ -8,23 +9,40 @@ import {
   Pause,
   Maximize2,
   Check,
-  LogOut
+  LogOut,
+  Heart,
+  StickyNote,
+  Save,
+  Trash2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { getProjectBySlug } from "@/data/projects";
 import { FlowCanvas } from "@/components/flow/FlowCanvas";
 import { ManagementPanel } from "@/components/panel/ManagementPanel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
+import { useFavorites } from "@/hooks/useFavorites";
+import { useProjectNote } from "@/hooks/useNotes";
 
 export default function ProjectDetail() {
   const params = useParams();
   const slug = params.slug as string;
   const project = getProjectBySlug(slug);
   const { user } = useAuth();
+  const { isFavorite, toggleFavorite, isPending: isFavoritePending } = useFavorites();
+  const { note, saveNote, deleteNote, isPending: isNotePending } = useProjectNote(slug);
+  
   const [isPlaying, setIsPlaying] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [noteContent, setNoteContent] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
+  
+  useEffect(() => {
+    if (note?.content) {
+      setNoteContent(note.content);
+    }
+  }, [note]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -77,6 +95,30 @@ export default function ProjectDetail() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => toggleFavorite(slug)}
+            disabled={isFavoritePending}
+            className={cn(
+              isFavorite(slug) && "bg-rose-500/10 border-rose-400/40 text-rose-400"
+            )}
+            data-testid="button-favorite"
+          >
+            <Heart className={cn("w-4 h-4", isFavorite(slug) && "fill-current")} />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setShowNotes(!showNotes)}
+            className={cn(
+              showNotes && "bg-primary/10 border-primary/40 text-primary",
+              note && "ring-2 ring-primary/30"
+            )}
+            data-testid="button-notes"
+          >
+            <StickyNote className="w-4 h-4" />
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -210,6 +252,55 @@ export default function ProjectDetail() {
               </ul>
             </div>
           </div>
+
+          {showNotes && (
+            <div 
+              className="rounded-xl border border-border bg-card/50 backdrop-blur-xl p-6 space-y-4 animate-fade-in"
+              data-testid="notes-panel"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <StickyNote className="w-5 h-5 text-primary" />
+                  <h3 className="text-lg font-semibold text-foreground">
+                    Mis Notas
+                  </h3>
+                </div>
+                {note && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      deleteNote();
+                      setNoteContent("");
+                    }}
+                    disabled={isNotePending}
+                    className="text-muted-foreground"
+                    data-testid="button-delete-note"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Eliminar
+                  </Button>
+                )}
+              </div>
+              <Textarea
+                placeholder="Escribe tus notas sobre este proyecto..."
+                value={noteContent}
+                onChange={(e) => setNoteContent(e.target.value)}
+                className="min-h-[120px] bg-background/50 border-border"
+                data-testid="input-note"
+              />
+              <div className="flex justify-end gap-2">
+                <Button
+                  onClick={() => saveNote(noteContent)}
+                  disabled={isNotePending || !noteContent.trim()}
+                  data-testid="button-save-note"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Guardar Nota
+                </Button>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-6">
             <div className="flex items-center justify-between">
