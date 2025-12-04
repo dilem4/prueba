@@ -11,15 +11,56 @@ import {
   TrendingUp,
   Settings,
   UserCheck,
-  BarChart3 
+  BarChart3,
+  Target,
+  MessageCircle,
+  CalendarCheck
 } from "lucide-react";
 
 interface ManagementPanelProps {
   project: Project;
 }
 
+const categoryLabels: Record<string, { 
+  primary: string; 
+  primarySubtitle: string;
+  secondary: string;
+  secondarySubtitle: string;
+}> = {
+  "Inmobiliario": {
+    primary: "Propiedades Encontradas",
+    primarySubtitle: "Total escaneadas",
+    secondary: "Contactos Capturados",
+    secondarySubtitle: "Particulares únicos",
+  },
+  "Marketing": {
+    primary: "Leads Captados",
+    primarySubtitle: "Total procesados",
+    secondary: "Leads Cualificados",
+    secondarySubtitle: "Score > 40",
+  },
+  "Atención al Cliente": {
+    primary: "Mensajes Recibidos",
+    primarySubtitle: "Total atendidos",
+    secondary: "Casos Resueltos",
+    secondarySubtitle: "Sin escalado",
+  },
+  "Hostelería": {
+    primary: "Reservas Procesadas",
+    primarySubtitle: "Total gestionadas",
+    secondary: "Confirmadas",
+    secondarySubtitle: "Sin cancelaciones",
+  },
+};
+
 export function ManagementPanel({ project }: ManagementPanelProps) {
-  const { stats, contacts, config } = project;
+  const { stats, contacts, config, category } = project;
+  const labels = categoryLabels[category] || categoryLabels["Inmobiliario"];
+  
+  const primaryIcon = category === "Inmobiliario" ? Building2 
+    : category === "Marketing" ? Target 
+    : category === "Atención al Cliente" ? MessageCircle 
+    : CalendarCheck;
 
   return (
     <div className="space-y-6" data-testid="management-panel">
@@ -54,17 +95,17 @@ export function ManagementPanel({ project }: ManagementPanelProps) {
         <TabsContent value="stats" className="mt-6 animate-fade-in">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <StatsCard
-              title="Propiedades Encontradas"
+              title={labels.primary}
               value={stats.propertiesFound}
-              subtitle="Total escaneadas"
-              icon={Building2}
+              subtitle={labels.primarySubtitle}
+              icon={primaryIcon}
               trend={{ value: 12.5, positive: true }}
               color="cyan"
             />
             <StatsCard
-              title="Contactos Capturados"
+              title={labels.secondary}
               value={stats.contactsCaptured}
-              subtitle="Particulares únicos"
+              subtitle={labels.secondarySubtitle}
               icon={Users}
               trend={{ value: 8.3, positive: true }}
               color="emerald"

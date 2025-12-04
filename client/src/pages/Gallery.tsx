@@ -8,11 +8,21 @@ import {
   ArrowRight, 
   LogOut,
   Building2,
-  Calendar
+  Calendar,
+  Target,
+  MessageCircle,
+  CalendarCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { allProjects } from "@/data/projects";
+
+const categoryIcons: Record<string, typeof Building2> = {
+  "Inmobiliario": Building2,
+  "Marketing": Target,
+  "Atención al Cliente": MessageCircle,
+  "Hostelería": CalendarCheck,
+};
 
 export default function Gallery() {
   const { user } = useAuth();
@@ -110,10 +120,15 @@ export default function Gallery() {
                     </div>
 
                     <div className="absolute top-4 left-4 flex gap-2">
-                      <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                        <Building2 className="w-3 h-3 mr-1" />
-                        {project.category}
-                      </Badge>
+                      {(() => {
+                        const CategoryIcon = categoryIcons[project.category] || Building2;
+                        return (
+                          <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                            <CategoryIcon className="w-3 h-3 mr-1" />
+                            {project.category}
+                          </Badge>
+                        );
+                      })()}
                     </div>
                   </div>
 
