@@ -4,11 +4,20 @@
 
 AutoFlow Pro is a web application designed to showcase automation workflows through interactive visual demonstrations. The platform allows users to view automation projects with animated flow diagrams and management dashboards, optimized for creating compelling screen recordings and content for automation agencies.
 
-The application features a gallery of automation projects (currently focused on real estate scraping examples), each with:
+The application features a gallery of 4 automation projects across different industries, each with:
 - Interactive flow visualizations using React Flow
 - Management panels showing statistics, captured contacts, and configuration
 - Dark, premium design aesthetic inspired by Linear and modern design systems
 - Authentication via Replit Auth
+- User favorites and notes for personalization
+- AI-powered Instagram marketing copy generator
+
+## Demo Projects
+
+1. **Scraper Inmobiliario Pro** (Real Estate) - Automated property scraping from Idealista, Fotocasa, Yaencontre with AI-powered lead capture
+2. **Lead Generation con IA** (Marketing) - Multi-channel lead capture from LinkedIn, web forms, Typeform with AI qualification
+3. **Asistente Multicanal** (Customer Service) - WhatsApp, Telegram, Instagram automated responses with ticketing system
+4. **Sistema de Reservas** (Hospitality) - Restaurant booking automation with calendar integration and confirmations
 
 ## User Preferences
 
@@ -65,11 +74,16 @@ Preferred communication style: Simple, everyday language.
 - `/api/login` - Initiates Replit OAuth flow
 - `/api/logout` - Destroys session
 - `/api/callback` - OAuth callback handler
+- `/api/favorites` - GET/POST/DELETE user favorites
+- `/api/notes` - GET/POST/DELETE user notes per project
+- `/api/generate-instagram` - POST generates AI marketing copy for Instagram
 
 **Data Layer:**
 - `storage.ts`: Abstraction layer for database operations (IStorage interface)
 - `DatabaseStorage`: Implementation using Drizzle ORM
 - User operations: getUser, upsertUser
+- Favorites operations: getFavorites, isFavorite, addFavorite, removeFavorite
+- Notes operations: getNotes, getNote, upsertNote, deleteNote
 
 ### Data Storage Solutions
 
@@ -81,6 +95,8 @@ Preferred communication style: Simple, everyday language.
 **Schema Design:**
 - `sessions` table: Session persistence with expiration (sid, sess, expire)
 - `users` table: User profiles (id, email, firstName, lastName, profileImageUrl, timestamps)
+- `favorites` table: User-project favorites (userId, projectSlug)
+- `notes` table: User notes per project (userId, projectSlug, content, timestamps)
 - Indexes on session expiration for efficient cleanup
 
 **Data Models:**
@@ -91,7 +107,7 @@ Preferred communication style: Simple, everyday language.
 
 **Project Data:**
 - Currently stored in static TypeScript files (`client/src/data/projects.ts`)
-- Real estate scraper example with complete node definitions and mock data
+- 4 demo projects with complete node definitions and mock data
 - Future consideration: Move to database for dynamic content management
 
 ### Authentication and Authorization
@@ -133,6 +149,7 @@ Preferred communication style: Simple, everyday language.
 - Replit Auth: OAuth/OIDC authentication provider
 - PostgreSQL: Managed database (provisioned via Replit)
 - Google Fonts: Inter and JetBrains Mono web fonts
+- OpenAI (via Replit AI Integrations): GPT-4o-mini for Instagram copy generation
 
 **Build Process:**
 - Client: Vite builds React app to `dist/public`
