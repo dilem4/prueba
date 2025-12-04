@@ -24,6 +24,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useProjectNote } from "@/hooks/useNotes";
+import { InstagramTemplates } from "@/components/InstagramTemplates";
 
 export default function ProjectDetail() {
   const params = useParams();
@@ -301,6 +302,21 @@ export default function ProjectDetail() {
               </div>
             </div>
           )}
+
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground">
+                  Contenido para Instagram
+                </h2>
+                <p className="text-muted-foreground">
+                  Genera descripciones de marketing optimizadas para Instagram
+                </p>
+              </div>
+            </div>
+
+            <InstagramTemplates project={project} />
+          </div>
 
           <div className="space-y-6">
             <div className="flex items-center justify-between">
