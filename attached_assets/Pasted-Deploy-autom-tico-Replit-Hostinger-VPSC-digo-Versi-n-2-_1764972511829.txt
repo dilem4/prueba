@@ -1,0 +1,83 @@
+Deploy automático Replit → Hostinger VPSCódigo ∙ Versión 2 #!/usr/bin/env python3
+"""
+🎯 CENTRO DE DESPLIEGUE CENTRALIZADO
+Despliega cualquier proyecto de Replit a tu VPS Hostinger
+
+Uso:
+1. python deploy_center.py
+2. Selecciona el proyecto a desplegar
+3. ¡Listo!
+"""
+
+import os
+import subprocess
+import sys
+im¡Perfecto! Ahora tienes un Centro de Despliegue Centralizado.
+🎯 Cómo funciona:
+1️⃣ Setup inicial (solo una vez):
+a) Crea UN SOLO Repl en Replit:
+
+Nombre: "Centro-Deploy" o similar
+Tipo: Python
+Pega el código del artifact como deploy_center.py
+
+b) Configura Secrets (una sola vez):
+VPS_HOST = tu-servidor.hostinger.com
+VPS_USER = root
+VPS_PASSWORD = tu-password
+c) Edita la sección PROJECTS del código:
+pythonPROJECTS = {
+    "1": {
+        "nombre": "Mi Blog",
+        "replit_url": "https://replit.com/@tuusuario/mi-blog",
+        "tipo": "node",  # node, python, o html
+        "puerto": 3000,
+        "dominio": "blog.midominio.com",
+        "carpeta_vps": "/var/www/blog"
+    },
+    "2": {
+        "nombre": "Mi API",
+        "replit_url": "https://replit.com/@tuusuario/mi-api",
+        "tipo": "python",
+        "puerto": 5000,
+        "dominio": "api.midominio.com",
+        "carpeta_vps": "/var/www/api"
+    }
+    # Añade todos tus proyectos aquí
+}
+2️⃣ Para desplegar cualquier proyecto:
+bashpython deploy_center.py
+```
+
+Te preguntará:
+```
+📦 PROYECTOS DISPONIBLES:
+
+  [1] Mi Blog
+      📁 /var/www/blog
+      🌐 blog.midominio.com
+
+  [2] Mi API
+      📁 /var/www/api
+      🌐 api.midominio.com
+
+Selecciona un proyecto: _
+Escribes 1 o 2 y ¡listo! Se despliega automáticamente.
+
+💡 Ventajas:
+✅ Un solo lugar para todos tus deploys
+✅ Añades proyectos simplemente editando la lista
+✅ Mismo VPS para todo
+✅ Reutilizable infinitamente
+✅ Sin repetir código
+📝 Para añadir un proyecto nuevo:
+Solo añades una entrada más en PROJECTS:
+python"3": {
+    "nombre": "Landing Cliente X",
+    "replit_url": "https://replit.com/@tuusuario/landing-x",
+    "tipo": "html",
+    "puerto": 8080,
+    "dominio": "clientex.com",
+    "carpeta_vps": "/var/www/clientex"
+}
+¿Te gusta este enfoque centralizado? 🚀
