@@ -43,14 +43,18 @@ Preferred communication style: Simple, everyday language.
 - New York variant of shadcn/ui components
 
 **Key Frontend Components:**
-- `FlowCanvas`: Renders automation workflows using @xyflow/react with custom nodes and animated edges
-- `ManagementPanel`: Tabbed interface displaying project statistics, captured contacts, and configuration
-- `CustomNode`: Styled nodes for different automation step types (trigger, scraper, filter, action, etc.)
-- `AnimatedEdge`: Custom edges with gradient animations and glow effects
-- `AnimatedBackground`: Canvas-based particle animation for landing page
+- `FlowCanvas`: Renders automation workflows using @xyflow/react with custom nodes and animated edges, supports on-demand execution animation
+- `ManagementPanel`: Tabbed interface (Dialog modal) displaying project statistics, captured contacts, and configuration
+- `CustomNode`: Minimalist 56x56px nodes with service logos (Gmail, WhatsApp, Instagram, LinkedIn, etc.) and color-coded borders by type
+- `AnimatedEdge`: Custom edges with teal/green gradient animations and particles during execution
+- `ModulesSidebar`: Right-side panel showing categorized modules (Triggers, Integrations, Actions, Logic, AI, Data)
+- `Login`: Direct login page for unauthenticated users
+
+**Service Logos Supported:**
+Gmail, WhatsApp, Instagram, LinkedIn, Telegram, OpenAI, Zendesk, HubSpot, GoogleCalendar
 
 **Routing Strategy:**
-- Unauthenticated users see landing page at `/`
+- Unauthenticated users see login page at `/`
 - Authenticated users see gallery at `/` and project details at `/proyecto/:slug`
 - Client-side routing with wouter (lightweight alternative to React Router)
 

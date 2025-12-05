@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -191,6 +192,9 @@ export default function ProjectDetail() {
             <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Contenido para Instagram</DialogTitle>
+                <DialogDescription>
+                  Genera descripciones y contenido de marketing para promocionar esta automatización
+                </DialogDescription>
               </DialogHeader>
               <InstagramTemplates project={project} />
             </DialogContent>
@@ -209,6 +213,9 @@ export default function ProjectDetail() {
             <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Panel de Gestión</DialogTitle>
+                <DialogDescription>
+                  Visualiza estadísticas, contactos capturados y configuración del flujo
+                </DialogDescription>
               </DialogHeader>
               <ManagementPanel project={project} />
             </DialogContent>
