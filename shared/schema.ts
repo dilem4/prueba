@@ -36,11 +36,24 @@ export const nodeTypeEnum = z.enum([
   "action",
   "output",
   "ai",
+  "agent",
   "notification",
-  "database"
+  "database",
+  "tool"
 ]);
 
 export type NodeType = z.infer<typeof nodeTypeEnum>;
+
+// Sub-node that feeds data into an agent
+export const subNodeSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  icon: z.string(),
+  serviceKey: z.string().optional(),
+  connectionLabel: z.string().optional(),
+});
+
+export type SubNode = z.infer<typeof subNodeSchema>;
 
 // Single node in the flow
 export const flowNodeSchema = z.object({
@@ -56,6 +69,7 @@ export const flowNodeSchema = z.object({
     y: z.number(),
   }),
   status: z.enum(["active", "idle", "processing"]).default("idle"),
+  subNodes: z.array(subNodeSchema).optional(),
 });
 
 export type FlowNode = z.infer<typeof flowNodeSchema>;
@@ -66,7 +80,9 @@ export const flowEdgeSchema = z.object({
   source: z.string(),
   target: z.string(),
   label: z.string().optional(),
+  labelStyle: z.enum(["default", "success", "error", "warning", "info"]).optional(),
   animated: z.boolean().default(true),
+  dashed: z.boolean().optional(),
 });
 
 export type FlowEdge = z.infer<typeof flowEdgeSchema>;

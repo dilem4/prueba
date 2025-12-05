@@ -35,8 +35,8 @@ export function FlowCanvas({ project, className, isExecuting = false }: FlowCanv
       id: node.id,
       type: "custom",
       position: {
-        x: node.position.x * 1.4,
-        y: node.position.y * 1.2,
+        x: node.position.x * 1.5,
+        y: node.position.y * 1.3,
       },
       data: {
         label: node.label,
@@ -47,6 +47,7 @@ export function FlowCanvas({ project, className, isExecuting = false }: FlowCanv
         type: node.type,
         status: node.status,
         isExecuting: executing,
+        subNodes: node.subNodes,
       },
       draggable: false,
     }));
@@ -59,7 +60,10 @@ export function FlowCanvas({ project, className, isExecuting = false }: FlowCanv
       type: "animated",
       label: edge.label,
       data: {
+        label: edge.label,
+        labelStyle: edge.labelStyle,
         isExecuting: executing,
+        dashed: edge.dashed,
       },
     }));
 

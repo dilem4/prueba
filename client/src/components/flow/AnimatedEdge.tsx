@@ -1,12 +1,45 @@
 import { memo, useId } from "react";
 import { BaseEdge, EdgeProps, getBezierPath, EdgeLabelRenderer } from "@xyflow/react";
+import { cn } from "@/lib/utils";
+
+type LabelStyle = "default" | "success" | "error" | "warning" | "info";
 
 interface AnimatedEdgeProps extends EdgeProps {
   data?: {
     label?: string;
+    labelStyle?: LabelStyle;
     isExecuting?: boolean;
+    dashed?: boolean;
   };
 }
+
+const labelStyles: Record<LabelStyle, { bg: string; text: string; border: string }> = {
+  default: {
+    bg: "bg-card",
+    text: "text-muted-foreground",
+    border: "border-border/50",
+  },
+  success: {
+    bg: "bg-emerald-500/15",
+    text: "text-emerald-400",
+    border: "border-emerald-500/30",
+  },
+  error: {
+    bg: "bg-rose-500/15",
+    text: "text-rose-400",
+    border: "border-rose-500/30",
+  },
+  warning: {
+    bg: "bg-amber-500/15",
+    text: "text-amber-400",
+    border: "border-amber-500/30",
+  },
+  info: {
+    bg: "bg-blue-500/15",
+    text: "text-blue-400",
+    border: "border-blue-500/30",
+  },
+};
 
 export const AnimatedEdge = memo(({
   id,
@@ -20,10 +53,12 @@ export const AnimatedEdge = memo(({
   data,
 }: AnimatedEdgeProps) => {
   const uniqueId = useId();
-  const gradientId = `gradient-${uniqueId}`;
-  const filterId = `glow-${uniqueId}`;
-
+  
   const isExecuting = data?.isExecuting ?? false;
+  const labelStyle: LabelStyle = data?.labelStyle || "default";
+  const isDashed = data?.dashed ?? false;
+  const displayLabel = data?.label || label;
+  const styles = labelStyles[labelStyle];
 
   const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
@@ -36,61 +71,32 @@ export const AnimatedEdge = memo(({
 
   return (
     <>
-      <defs>
-        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="hsl(160, 84%, 45%)" stopOpacity="0.8" />
-          <stop offset="50%" stopColor="hsl(172, 66%, 50%)" stopOpacity="1" />
-          <stop offset="100%" stopColor="hsl(160, 84%, 45%)" stopOpacity="0.8" />
-        </linearGradient>
-        <filter id={filterId} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      
       <BaseEdge
         id={id}
         path={edgePath}
         style={{
-          stroke: "hsl(160, 60%, 35%)",
-          strokeWidth: 2,
-          strokeOpacity: 0.4,
+          stroke: isExecuting ? "hsl(160, 50%, 40%)" : "hsl(var(--muted-foreground) / 0.2)",
+          strokeWidth: isExecuting ? 1.5 : 1,
+          strokeDasharray: isDashed ? "4 3" : undefined,
+          transition: "stroke 0.4s ease, stroke-width 0.3s ease",
         }}
       />
       
       {isExecuting && (
-        <>
-          <path
-            d={edgePath}
-            fill="none"
-            stroke={`url(#${gradientId})`}
-            strokeWidth={2}
-            strokeDasharray="8 4"
-            className="animate-flow-dash"
-            filter={`url(#${filterId})`}
+        <circle 
+          r="2.5" 
+          fill="hsl(160, 70%, 50%)"
+          className="drop-shadow-[0_0_3px_rgba(16,185,129,0.5)]"
+        >
+          <animateMotion
+            dur="2.5s"
+            repeatCount="indefinite"
+            path={edgePath}
           />
-
-          <circle r="4" fill="hsl(160, 90%, 55%)">
-            <animateMotion
-              dur="1.5s"
-              repeatCount="indefinite"
-              path={edgePath}
-            />
-          </circle>
-          <circle r="6" fill="hsl(160, 90%, 55%)" opacity="0.3">
-            <animateMotion
-              dur="1.5s"
-              repeatCount="indefinite"
-              path={edgePath}
-            />
-          </circle>
-        </>
+        </circle>
       )}
 
-      {label && (
+      {displayLabel && (
         <EdgeLabelRenderer>
           <div
             style={{
@@ -98,9 +104,17 @@ export const AnimatedEdge = memo(({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: "all",
             }}
-            className="px-2 py-1 text-[10px] font-medium text-muted-foreground bg-card/90 backdrop-blur-sm rounded-md border border-border/50"
+            className={cn(
+              "px-2 py-0.5 text-[9px] font-medium rounded-full",
+              "border backdrop-blur-sm",
+              "transition-all duration-300",
+              styles.bg,
+              styles.text,
+              styles.border,
+              isExecuting && labelStyle === "default" && "border-emerald-500/30 text-emerald-400 bg-emerald-500/10"
+            )}
           >
-            {label}
+            {displayLabel}
           </div>
         </EdgeLabelRenderer>
       )}
