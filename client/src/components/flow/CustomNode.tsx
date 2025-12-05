@@ -9,69 +9,124 @@ import {
   Database, 
   Cpu,
   Zap,
+  Webhook,
+  FileText,
+  Globe,
+  Sparkles,
+  Brain,
+  Flame,
+  Thermometer,
+  Snowflake,
+  MessageCircle,
+  Send,
+  GitBranch,
+  BookOpen,
+  MessageSquare,
+  AlertTriangle,
+  UserCheck,
+  Ticket,
+  BarChart,
+  Phone,
+  CalendarCheck,
+  Calendar,
+  CheckCircle,
+  Bell,
+  PieChart,
   type LucideIcon 
 } from "lucide-react";
+import { 
+  SiGmail, 
+  SiInstagram, 
+  SiWhatsapp, 
+  SiLinkedin, 
+  SiTelegram,
+  SiOpenai,
+  SiZendesk,
+  SiHubspot,
+  SiGooglecalendar
+} from "react-icons/si";
 import type { NodeType } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import type { IconType } from "react-icons";
 
-const iconMap: Record<string, LucideIcon> = {
-  Clock,
-  Search,
-  Filter,
-  Mail,
-  Bot,
-  Database,
-  Cpu,
-  Zap,
+const lucideIconMap: Record<string, LucideIcon> = {
+  Clock, Search, Filter, Mail, Bot, Database, Cpu, Zap,
+  Webhook, FileText, Globe, Sparkles, Brain, Flame,
+  Thermometer, Snowflake, MessageCircle, Send, GitBranch,
+  BookOpen, MessageSquare, AlertTriangle, UserCheck,
+  Ticket, BarChart, Phone, CalendarCheck, Calendar,
+  CheckCircle, Bell, PieChart,
 };
 
-const nodeColors: Record<NodeType, { bg: string; border: string; glow: string }> = {
+const serviceIconMap: Record<string, IconType> = {
+  Gmail: SiGmail,
+  Instagram: SiInstagram,
+  WhatsApp: SiWhatsapp,
+  LinkedIn: SiLinkedin,
+  Telegram: SiTelegram,
+  OpenAI: SiOpenai,
+  Zendesk: SiZendesk,
+  HubSpot: SiHubspot,
+  GoogleCalendar: SiGooglecalendar,
+};
+
+const serviceColors: Record<string, string> = {
+  Gmail: "#EA4335",
+  Instagram: "#E4405F",
+  WhatsApp: "#25D366",
+  LinkedIn: "#0A66C2",
+  Telegram: "#26A5E4",
+  OpenAI: "#10A37F",
+  Zendesk: "#03363D",
+  HubSpot: "#FF7A59",
+  GoogleCalendar: "#4285F4",
+};
+
+const nodeTypeStyles: Record<NodeType, { 
+  borderColor: string; 
+  iconBg: string;
+  glowColor: string;
+}> = {
   trigger: {
-    bg: "from-amber-500/20 to-orange-500/10",
-    border: "border-amber-500/50",
-    glow: "shadow-amber-500/20",
+    borderColor: "border-emerald-500/60",
+    iconBg: "bg-emerald-500/20",
+    glowColor: "shadow-emerald-500/30",
   },
   scraper: {
-    bg: "from-cyan-500/20 to-blue-500/10",
-    border: "border-cyan-500/50",
-    glow: "shadow-cyan-500/20",
+    borderColor: "border-cyan-500/60",
+    iconBg: "bg-cyan-500/20",
+    glowColor: "shadow-cyan-500/30",
   },
   filter: {
-    bg: "from-emerald-500/20 to-green-500/10",
-    border: "border-emerald-500/50",
-    glow: "shadow-emerald-500/20",
+    borderColor: "border-amber-500/60",
+    iconBg: "bg-amber-500/20",
+    glowColor: "shadow-amber-500/30",
   },
   action: {
-    bg: "from-violet-500/20 to-purple-500/10",
-    border: "border-violet-500/50",
-    glow: "shadow-violet-500/20",
+    borderColor: "border-violet-500/60",
+    iconBg: "bg-violet-500/20",
+    glowColor: "shadow-violet-500/30",
   },
   output: {
-    bg: "from-rose-500/20 to-pink-500/10",
-    border: "border-rose-500/50",
-    glow: "shadow-rose-500/20",
+    borderColor: "border-rose-500/60",
+    iconBg: "bg-rose-500/20",
+    glowColor: "shadow-rose-500/30",
   },
   ai: {
-    bg: "from-violet-500/20 to-fuchsia-500/10",
-    border: "border-violet-500/50",
-    glow: "shadow-violet-500/20",
+    borderColor: "border-fuchsia-500/60",
+    iconBg: "bg-fuchsia-500/20",
+    glowColor: "shadow-fuchsia-500/30",
   },
   notification: {
-    bg: "from-blue-500/20 to-indigo-500/10",
-    border: "border-blue-500/50",
-    glow: "shadow-blue-500/20",
+    borderColor: "border-blue-500/60",
+    iconBg: "bg-blue-500/20",
+    glowColor: "shadow-blue-500/30",
   },
   database: {
-    bg: "from-slate-500/20 to-gray-500/10",
-    border: "border-slate-400/50",
-    glow: "shadow-slate-400/20",
+    borderColor: "border-slate-400/60",
+    iconBg: "bg-slate-400/20",
+    glowColor: "shadow-slate-400/30",
   },
-};
-
-const statusIndicator: Record<string, string> = {
-  active: "bg-emerald-500",
-  processing: "bg-amber-500 animate-pulse",
-  idle: "bg-slate-500",
 };
 
 interface CustomNodeData {
@@ -79,8 +134,10 @@ interface CustomNodeData {
   description: string;
   icon: string;
   logoUrl?: string;
+  serviceKey?: string;
   type: NodeType;
   status: "active" | "idle" | "processing";
+  isExecuting?: boolean;
 }
 
 interface CustomNodeProps {
@@ -89,82 +146,103 @@ interface CustomNodeProps {
 }
 
 export const CustomNode = memo(({ data, selected }: CustomNodeProps) => {
-  const Icon = iconMap[data.icon] || Zap;
-  const colors = nodeColors[data.type];
+  const LucideIcon = lucideIconMap[data.icon] || Zap;
+  const ServiceIcon = data.serviceKey ? serviceIconMap[data.serviceKey] : null;
+  const serviceColor = data.serviceKey ? serviceColors[data.serviceKey] : null;
+  const styles = nodeTypeStyles[data.type];
+
+  const isExecuting = data.isExecuting;
+  const isProcessing = data.status === "processing" || isExecuting;
 
   return (
     <div
       className={cn(
         "relative group",
-        "w-[180px] rounded-xl",
-        "bg-gradient-to-br backdrop-blur-xl",
-        colors.bg,
-        "border",
-        colors.border,
-        "shadow-lg",
-        colors.glow,
-        "transition-all duration-300",
-        selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-        "hover:scale-105 hover:shadow-xl"
+        "min-w-[72px]",
+        "transition-all duration-300"
       )}
       data-testid={`node-${data.label.toLowerCase().replace(/\s+/g, "-")}`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!w-3 !h-3 !bg-muted !border-2 !border-primary/50 !-left-1.5"
+        className={cn(
+          "!w-3 !h-3 !border-2",
+          "!bg-background",
+          styles.borderColor.replace("border-", "!border-"),
+          "!-left-1.5"
+        )}
       />
       
-      <div className="p-4">
-        <div className="flex items-start gap-3">
-          <div className={cn(
-            "flex-shrink-0 w-10 h-10 rounded-lg",
-            "bg-gradient-to-br from-white/10 to-white/5",
-            "flex items-center justify-center",
-            "border border-white/10"
-          )}>
-            {data.logoUrl ? (
-              <img 
-                src={data.logoUrl} 
-                alt={data.label}
-                className="w-6 h-6 rounded object-contain"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            ) : (
-              <Icon className="w-5 h-5 text-foreground/80" />
-            )}
-          </div>
-          
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-sm text-foreground truncate">
-                {data.label}
-              </h3>
-              <span className={cn(
-                "w-2 h-2 rounded-full flex-shrink-0",
-                statusIndicator[data.status]
+      <div className={cn(
+        "flex flex-col items-center gap-2"
+      )}>
+        <div className={cn(
+          "relative w-14 h-14 rounded-xl",
+          "flex items-center justify-center",
+          "bg-card/90 backdrop-blur-sm",
+          "border-2",
+          styles.borderColor,
+          "shadow-lg",
+          styles.glowColor,
+          "transition-all duration-300",
+          isProcessing && "animate-pulse",
+          isExecuting && "ring-2 ring-emerald-400/50 ring-offset-2 ring-offset-background",
+          selected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+        )}>
+          {ServiceIcon ? (
+            <ServiceIcon 
+              className="w-7 h-7" 
+              style={{ color: serviceColor || undefined }}
+            />
+          ) : (
+            <LucideIcon className={cn(
+              "w-6 h-6",
+              data.type === "trigger" && "text-emerald-400",
+              data.type === "scraper" && "text-cyan-400",
+              data.type === "filter" && "text-amber-400",
+              data.type === "action" && "text-violet-400",
+              data.type === "output" && "text-rose-400",
+              data.type === "ai" && "text-fuchsia-400",
+              data.type === "notification" && "text-blue-400",
+              data.type === "database" && "text-slate-400",
+            )} />
+          )}
+
+          {isProcessing && (
+            <div className="absolute inset-0 rounded-xl overflow-hidden">
+              <div className={cn(
+                "absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent",
+                "animate-shimmer"
               )} />
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-              {data.description}
-            </p>
-          </div>
+          )}
+
+          <span className={cn(
+            "absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-background",
+            data.status === "active" && "bg-emerald-500",
+            data.status === "processing" && "bg-amber-500 animate-pulse",
+            data.status === "idle" && "bg-slate-500",
+          )} />
+        </div>
+
+        <div className="text-center max-w-[100px]">
+          <p className="text-xs font-medium text-foreground truncate">
+            {data.label}
+          </p>
         </div>
       </div>
 
       <Handle
         type="source"
         position={Position.Right}
-        className="!w-3 !h-3 !bg-muted !border-2 !border-primary/50 !-right-1.5"
+        className={cn(
+          "!w-3 !h-3 !border-2",
+          "!bg-background",
+          styles.borderColor.replace("border-", "!border-"),
+          "!-right-1.5"
+        )}
       />
-
-      <div className={cn(
-        "absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100",
-        "bg-gradient-to-r from-transparent via-white/5 to-transparent",
-        "pointer-events-none transition-opacity duration-500"
-      )} />
     </div>
   );
 });

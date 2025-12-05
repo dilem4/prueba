@@ -3,22 +3,31 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { 
   Zap, 
   ArrowLeft, 
   Play,
-  Pause,
   Maximize2,
-  Check,
   LogOut,
   Heart,
   StickyNote,
   Save,
-  Trash2
+  Trash2,
+  Settings,
+  X,
+  Instagram
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { getProjectBySlug } from "@/data/projects";
 import { FlowCanvas } from "@/components/flow/FlowCanvas";
+import { ModulesSidebar } from "@/components/flow/ModulesSidebar";
 import { ManagementPanel } from "@/components/panel/ManagementPanel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,16 +43,41 @@ export default function ProjectDetail() {
   const { isFavorite, toggleFavorite, isPending: isFavoritePending } = useFavorites();
   const { note, saveNote, deleteNote, isPending: isNotePending } = useProjectNote(slug);
   
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isExecuting, setIsExecuting] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [noteContent, setNoteContent] = useState("");
   const [showNotes, setShowNotes] = useState(false);
+  const [showManagement, setShowManagement] = useState(false);
+  const [showInstagram, setShowInstagram] = useState(false);
+  const executionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   useEffect(() => {
     if (note?.content) {
       setNoteContent(note.content);
     }
   }, [note]);
+
+  useEffect(() => {
+    return () => {
+      if (executionTimeoutRef.current) {
+        clearTimeout(executionTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleExecuteFlow = useCallback(() => {
+    if (isExecuting) {
+      if (executionTimeoutRef.current) {
+        clearTimeout(executionTimeoutRef.current);
+      }
+      setIsExecuting(false);
+    } else {
+      setIsExecuting(true);
+      executionTimeoutRef.current = setTimeout(() => {
+        setIsExecuting(false);
+      }, 8000);
+    }
+  }, [isExecuting]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -73,29 +107,51 @@ export default function ProjectDetail() {
 
   return (
     <div className={cn(
-      "min-h-screen bg-background",
+      "h-screen bg-background flex flex-col overflow-hidden",
       isFullscreen && "overflow-hidden"
     )}>
       <header className={cn(
-        "sticky top-0 z-50 flex items-center justify-between px-6 py-4",
-        "border-b border-border/50 backdrop-blur-xl bg-background/80",
+        "flex items-center justify-between px-4 py-3 gap-4",
+        "border-b border-border/50 backdrop-blur-xl bg-background/90",
+        "h-14 flex-shrink-0",
         isFullscreen && "hidden"
       )}>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" asChild data-testid="button-back">
             <Link href="/">
               <ArrowLeft className="w-4 h-4" />
             </Link>
           </Button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-chart-2 flex items-center justify-center">
+            <div 
+              className="w-8 h-8 rounded-lg flex items-center justify-center"
+              style={{
+                background: `linear-gradient(135deg, ${project.thumbnailGradient.from}, ${project.thumbnailGradient.to})`
+              }}
+            >
               <Zap className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-lg text-foreground">{project.title}</span>
+            <div className="hidden sm:block">
+              <span className="font-semibold text-sm text-foreground">{project.title}</span>
+              <p className="text-xs text-muted-foreground">{project.subtitle}</p>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <Button
+            variant={isExecuting ? "default" : "outline"}
+            size="sm"
+            onClick={handleExecuteFlow}
+            className={cn(
+              isExecuting && "bg-emerald-600 hover:bg-emerald-700"
+            )}
+            data-testid="button-execute-flow"
+          >
+            <Play className={cn("w-4 h-4 mr-2", isExecuting && "animate-pulse")} />
+            {isExecuting ? "Ejecutando..." : "Ejecutar Flujo"}
+          </Button>
+
           <Button
             variant="outline"
             size="icon"
@@ -108,6 +164,7 @@ export default function ProjectDetail() {
           >
             <Heart className={cn("w-4 h-4", isFavorite(slug) && "fill-current")} />
           </Button>
+
           <Button
             variant="outline"
             size="icon"
@@ -120,24 +177,43 @@ export default function ProjectDetail() {
           >
             <StickyNote className="w-4 h-4" />
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsPlaying(!isPlaying)}
-            data-testid="button-toggle-animation"
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="w-4 h-4 mr-2" />
-                Pausar
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 mr-2" />
-                Reproducir
-              </>
-            )}
-          </Button>
+
+          <Dialog open={showInstagram} onOpenChange={setShowInstagram}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                data-testid="button-open-instagram"
+              >
+                <Instagram className="w-4 h-4" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Contenido para Instagram</DialogTitle>
+              </DialogHeader>
+              <InstagramTemplates project={project} />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={showManagement} onOpenChange={setShowManagement}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                data-testid="button-open-management"
+              >
+                <Settings className="w-4 h-4" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Panel de Gestión</DialogTitle>
+              </DialogHeader>
+              <ManagementPanel project={project} />
+            </DialogContent>
+          </Dialog>
+
           <Button
             variant="outline"
             size="icon"
@@ -146,10 +222,11 @@ export default function ProjectDetail() {
           >
             <Maximize2 className="w-4 h-4" />
           </Button>
-          <div className="flex items-center gap-3 ml-4 pl-4 border-l border-border">
-            <Avatar className="w-8 h-8">
+
+          <div className="hidden sm:flex items-center gap-2 ml-2 pl-2 border-l border-border">
+            <Avatar className="w-7 h-7">
               <AvatarImage src={user?.profileImageUrl || undefined} />
-              <AvatarFallback className="bg-primary/20 text-primary text-sm">
+              <AvatarFallback className="bg-primary/20 text-primary text-xs">
                 {user?.firstName?.[0] || user?.email?.[0]?.toUpperCase() || "U"}
               </AvatarFallback>
             </Avatar>
@@ -163,176 +240,137 @@ export default function ProjectDetail() {
       </header>
 
       <div className={cn(
-        "relative",
-        isFullscreen ? "h-screen" : "h-[60vh] min-h-[500px]"
+        "flex-1 flex overflow-hidden",
+        isFullscreen && "h-screen"
       )}>
-        <div className="absolute inset-0 bg-grid-pattern opacity-30" />
-        <div className="absolute inset-0 bg-gradient-radial pointer-events-none" />
-        
-        <FlowCanvas 
-          project={project} 
-          className="w-full h-full"
-        />
-
-        {isFullscreen && (
-          <div className="absolute top-6 left-6 right-6 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-chart-2 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-foreground">{project.title}</h1>
-                <p className="text-sm text-muted-foreground">{project.subtitle}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setIsPlaying(!isPlaying)}
-              >
-                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={toggleFullscreen}
-              >
-                Salir
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {!isFullscreen && (
-        <div className="max-w-7xl mx-auto px-6 py-12 space-y-12">
-          <div className="grid gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2 space-y-6">
-              <div>
-                <h2 className="text-3xl font-bold text-foreground mb-2">
-                  {project.title}
-                </h2>
-                <p className="text-lg text-muted-foreground">
-                  {project.subtitle}
-                </p>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Badge className="bg-primary/20 text-primary border-primary/30">
-                  {project.category}
-                </Badge>
-                {project.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-
-              <p className="text-muted-foreground leading-relaxed">
-                {project.description}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-foreground">
-                Beneficios Clave
-              </h3>
-              <ul className="space-y-3">
-                {project.benefits.map((benefit, index) => (
-                  <li 
-                    key={index}
-                    className="flex items-start gap-3 text-sm text-muted-foreground"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Check className="w-3 h-3 text-emerald-400" />
-                    </div>
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        <div className="flex-1 relative">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_hsl(var(--card))_0%,_hsl(var(--background))_100%)]" />
+          
+          <FlowCanvas 
+            project={project} 
+            className="w-full h-full"
+            isExecuting={isExecuting}
+          />
 
           {showNotes && (
             <div 
-              className="rounded-xl border border-border bg-card/50 backdrop-blur-xl p-6 space-y-4 animate-fade-in"
+              className="absolute top-4 left-4 w-80 rounded-xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl animate-fade-in"
               data-testid="notes-panel"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between p-3 border-b border-border/50">
                 <div className="flex items-center gap-2">
-                  <StickyNote className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-semibold text-foreground">
+                  <StickyNote className="w-4 h-4 text-primary" />
+                  <h3 className="text-sm font-semibold text-foreground">
                     Mis Notas
                   </h3>
                 </div>
-                {note && (
+                <div className="flex items-center gap-1">
+                  {note && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        deleteNote();
+                        setNoteContent("");
+                      }}
+                      disabled={isNotePending}
+                      className="h-7 w-7"
+                      data-testid="button-delete-note"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      deleteNote();
-                      setNoteContent("");
-                    }}
-                    disabled={isNotePending}
-                    className="text-muted-foreground"
-                    data-testid="button-delete-note"
+                    size="icon"
+                    onClick={() => setShowNotes(false)}
+                    className="h-7 w-7"
                   >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Eliminar
+                    <X className="w-3.5 h-3.5" />
                   </Button>
-                )}
+                </div>
               </div>
-              <Textarea
-                placeholder="Escribe tus notas sobre este proyecto..."
-                value={noteContent}
-                onChange={(e) => setNoteContent(e.target.value)}
-                className="min-h-[120px] bg-background/50 border-border"
-                data-testid="input-note"
-              />
-              <div className="flex justify-end gap-2">
+              <div className="p-3 space-y-3">
+                <Textarea
+                  placeholder="Escribe tus notas sobre este proyecto..."
+                  value={noteContent}
+                  onChange={(e) => setNoteContent(e.target.value)}
+                  className="min-h-[100px] bg-background/50 border-border/50 text-sm resize-none"
+                  data-testid="input-note"
+                />
                 <Button
+                  size="sm"
+                  className="w-full"
                   onClick={() => saveNote(noteContent)}
                   disabled={isNotePending || !noteContent.trim()}
                   data-testid="button-save-note"
                 >
-                  <Save className="w-4 h-4 mr-2" />
+                  <Save className="w-3.5 h-3.5 mr-2" />
                   Guardar Nota
                 </Button>
               </div>
             </div>
           )}
 
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-foreground">
-                  Contenido para Instagram
-                </h2>
-                <p className="text-muted-foreground">
-                  Genera descripciones de marketing optimizadas para Instagram
-                </p>
+          {isFullscreen && (
+            <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <div className="flex items-center gap-3 bg-card/90 backdrop-blur-xl rounded-xl px-4 py-2 border border-border/50">
+                <div 
+                  className="w-8 h-8 rounded-lg flex items-center justify-center"
+                  style={{
+                    background: `linear-gradient(135deg, ${project.thumbnailGradient.from}, ${project.thumbnailGradient.to})`
+                  }}
+                >
+                  <Zap className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-sm font-semibold text-foreground">{project.title}</h1>
+                  <p className="text-xs text-muted-foreground">{project.subtitle}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 bg-card/90 backdrop-blur-xl rounded-xl p-2 border border-border/50">
+                <Button
+                  variant={isExecuting ? "default" : "secondary"}
+                  size="sm"
+                  onClick={handleExecuteFlow}
+                  className={cn(isExecuting && "bg-emerald-600")}
+                >
+                  <Play className="w-4 h-4 mr-1" />
+                  {isExecuting ? "Ejecutando" : "Ejecutar"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={toggleFullscreen}
+                >
+                  Salir
+                </Button>
               </div>
             </div>
-
-            <InstagramTemplates project={project} />
-          </div>
-
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-foreground">
-                  Panel de Gestión
-                </h2>
-                <p className="text-muted-foreground">
-                  Simulación del dashboard de control de la automatización
-                </p>
-              </div>
-            </div>
-
-            <ManagementPanel project={project} />
-          </div>
+          )}
         </div>
+
+        {!isFullscreen && (
+          <ModulesSidebar />
+        )}
+      </div>
+
+      {!isFullscreen && (
+        <footer className="flex items-center justify-between px-4 py-2 border-t border-border/50 bg-card/50 h-10 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge className="bg-primary/20 text-primary border-primary/30 text-xs">
+              {project.category}
+            </Badge>
+            {project.tags.slice(0, 3).map((tag) => (
+              <Badge key={tag} variant="secondary" className="text-xs">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground hidden sm:block">
+            {project.nodes.length} nodos | {project.edges.length} conexiones
+          </p>
+        </footer>
       )}
     </div>
   );

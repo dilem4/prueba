@@ -1,9 +1,8 @@
-import { useCallback, useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
   useNodesState,
   useEdgesState,
   BackgroundVariant,
@@ -27,44 +26,50 @@ const edgeTypes = {
 interface FlowCanvasProps {
   project: Project;
   className?: string;
+  isExecuting?: boolean;
 }
 
-export function FlowCanvas({ project, className }: FlowCanvasProps) {
-  const initialNodes: Node[] = useMemo(() => 
+export function FlowCanvas({ project, className, isExecuting = false }: FlowCanvasProps) {
+  const createNodes = (executing: boolean): Node[] => 
     project.nodes.map((node) => ({
       id: node.id,
       type: "custom",
-      position: node.position,
+      position: {
+        x: node.position.x * 1.4,
+        y: node.position.y * 1.2,
+      },
       data: {
         label: node.label,
         description: node.description,
         icon: node.icon,
         logoUrl: node.logoUrl,
+        serviceKey: node.serviceKey,
         type: node.type,
         status: node.status,
+        isExecuting: executing,
       },
       draggable: false,
-    })),
-    [project.nodes]
-  );
+    }));
 
-  const initialEdges: Edge[] = useMemo(() =>
+  const createEdges = (executing: boolean): Edge[] =>
     project.edges.map((edge) => ({
       id: edge.id,
       source: edge.source,
       target: edge.target,
       type: "animated",
       label: edge.label,
-      animated: edge.animated,
-    })),
-    [project.edges]
-  );
+      data: {
+        isExecuting: executing,
+      },
+    }));
 
-  const [nodes] = useNodesState(initialNodes);
-  const [edges] = useEdgesState(initialEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(createNodes(isExecuting));
+  const [edges, setEdges, onEdgesChange] = useEdgesState(createEdges(isExecuting));
 
-  const onInit = useCallback(() => {
-  }, []);
+  useEffect(() => {
+    setNodes(createNodes(isExecuting));
+    setEdges(createEdges(isExecuting));
+  }, [isExecuting, project.nodes, project.edges]);
 
   return (
     <div className={className} data-testid="flow-canvas">
@@ -73,14 +78,15 @@ export function FlowCanvas({ project, className }: FlowCanvasProps) {
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        onInit={onInit}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
         fitView
         fitViewOptions={{
-          padding: 0.2,
-          minZoom: 0.5,
-          maxZoom: 1.5,
+          padding: 0.3,
+          minZoom: 0.4,
+          maxZoom: 1.2,
         }}
-        minZoom={0.3}
+        minZoom={0.2}
         maxZoom={2}
         attributionPosition="bottom-left"
         proOptions={{ hideAttribution: true }}
@@ -93,31 +99,13 @@ export function FlowCanvas({ project, className }: FlowCanvasProps) {
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={20}
-          size={1}
-          color="hsl(var(--border) / 0.5)"
+          gap={24}
+          size={1.5}
+          color="hsl(var(--muted-foreground) / 0.15)"
         />
         <Controls 
           showInteractive={false}
-          className="!bg-card/80 !backdrop-blur-xl !border-border !rounded-lg"
-        />
-        <MiniMap
-          nodeColor={(node) => {
-            const type = node.data?.type as string;
-            switch (type) {
-              case "trigger": return "hsl(40, 95%, 55%)";
-              case "scraper": return "hsl(200, 95%, 50%)";
-              case "filter": return "hsl(150, 80%, 50%)";
-              case "ai": return "hsl(262, 83%, 58%)";
-              case "notification": return "hsl(210, 95%, 50%)";
-              case "database": return "hsl(220, 15%, 50%)";
-              default: return "hsl(262, 83%, 58%)";
-            }
-          }}
-          maskColor="hsl(var(--background) / 0.8)"
-          className="!bg-card/80 !backdrop-blur-xl !border-border !rounded-lg"
-          pannable
-          zoomable
+          className="!bg-card/80 !backdrop-blur-xl !border-border/50 !rounded-lg !shadow-lg"
         />
       </ReactFlow>
     </div>

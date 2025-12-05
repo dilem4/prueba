@@ -50,6 +50,7 @@ export const flowNodeSchema = z.object({
   description: z.string(),
   icon: z.string(),
   logoUrl: z.string().optional(),
+  serviceKey: z.string().optional(),
   position: z.object({
     x: z.number(),
     y: z.number(),
