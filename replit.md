@@ -43,12 +43,15 @@ Preferred communication style: Simple, everyday language.
 - New York variant of shadcn/ui components
 
 **Key Frontend Components:**
-- `FlowCanvas`: Renders automation workflows using @xyflow/react with custom nodes and animated edges, supports on-demand execution animation
+- `FlowCanvas`: Renders automation workflows using @xyflow/react with custom nodes and animated edges, supports on-demand execution animation with sequential progress indicator
 - `ManagementPanel`: Tabbed interface (Dialog modal) displaying project statistics, captured contacts, and configuration
-- `CustomNode`: Minimalist 56x56px nodes with service logos (Gmail, WhatsApp, Instagram, LinkedIn, etc.) and color-coded borders by type
-- `AnimatedEdge`: Custom edges with teal/green gradient animations and particles during execution
+- `CustomNode`: Two variants:
+  - Regular nodes: 40x40px icon-only squares with service logos (Gmail, WhatsApp, Instagram, LinkedIn, etc.) and color-coded borders by type
+  - Agent nodes: Compact rectangular cards with title/description and connected circular sub-nodes (data sources) via dashed SVG lines
+- `AnimatedEdge`: Custom edges with colored label badges (success=green, error=red, warning=orange, info=blue), subtle animations only during execution, and single smooth particle movement
 - `ModulesSidebar`: Right-side panel showing categorized modules (Triggers, Integrations, Actions, Logic, AI, Data)
 - `Login`: Direct login page for unauthenticated users
+- `ExecutionProgress`: Floating panel at bottom center during flow execution showing step counter, progress bar, current node label, and professional completion state
 
 **Service Logos Supported:**
 Gmail, WhatsApp, Instagram, LinkedIn, Telegram, OpenAI, Zendesk, HubSpot, GoogleCalendar
