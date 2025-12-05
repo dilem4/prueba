@@ -2,6 +2,7 @@ import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import { 
   Dialog,
   DialogContent,
@@ -22,7 +23,9 @@ import {
   Trash2,
   Settings,
   X,
-  Instagram
+  Instagram,
+  CheckCircle2,
+  Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -45,12 +48,15 @@ export default function ProjectDetail() {
   const { note, saveNote, deleteNote, isPending: isNotePending } = useProjectNote(slug);
   
   const [isExecuting, setIsExecuting] = useState(false);
+  const [executionProgress, setExecutionProgress] = useState(0);
+  const [currentStep, setCurrentStep] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [noteContent, setNoteContent] = useState("");
   const [showNotes, setShowNotes] = useState(false);
   const [showManagement, setShowManagement] = useState(false);
   const [showInstagram, setShowInstagram] = useState(false);
   const executionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
   useEffect(() => {
     if (note?.content) {
@@ -63,22 +69,66 @@ export default function ProjectDetail() {
       if (executionTimeoutRef.current) {
         clearTimeout(executionTimeoutRef.current);
       }
+      if (progressIntervalRef.current) {
+        clearInterval(progressIntervalRef.current);
+      }
     };
   }, []);
 
+  const totalSteps = project?.nodes.length || 1;
+
   const handleExecuteFlow = useCallback(() => {
     if (isExecuting) {
+      if (progressIntervalRef.current) {
+        clearInterval(progressIntervalRef.current);
+        progressIntervalRef.current = null;
+      }
       if (executionTimeoutRef.current) {
         clearTimeout(executionTimeoutRef.current);
+        executionTimeoutRef.current = null;
       }
       setIsExecuting(false);
+      setExecutionProgress(0);
+      setCurrentStep(0);
     } else {
+      if (totalSteps <= 0) return;
+      
       setIsExecuting(true);
+      setExecutionProgress(0);
+      setCurrentStep(1);
+      
+      const stepDuration = Math.max(8000 / totalSteps, 100);
+      let step = 1;
+      
+      progressIntervalRef.current = setInterval(() => {
+        step++;
+        if (step <= totalSteps) {
+          const progress = (step / totalSteps) * 100;
+          setExecutionProgress(progress);
+          setCurrentStep(step);
+        } else {
+          if (progressIntervalRef.current) {
+            clearInterval(progressIntervalRef.current);
+            progressIntervalRef.current = null;
+          }
+        }
+      }, stepDuration);
+      
       executionTimeoutRef.current = setTimeout(() => {
-        setIsExecuting(false);
+        if (progressIntervalRef.current) {
+          clearInterval(progressIntervalRef.current);
+          progressIntervalRef.current = null;
+        }
+        setExecutionProgress(100);
+        setCurrentStep(totalSteps);
+        setTimeout(() => {
+          setIsExecuting(false);
+          setExecutionProgress(0);
+          setCurrentStep(0);
+        }, 800);
       }, 8000);
     }
-  }, [isExecuting]);
+  }, [isExecuting, totalSteps]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -258,6 +308,47 @@ export default function ProjectDetail() {
             className="w-full h-full"
             isExecuting={isExecuting}
           />
+
+          {isExecuting && (
+            <div 
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 w-80 rounded-xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl p-4"
+              data-testid="execution-progress"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  {executionProgress >= 100 ? (
+                    <div className="w-6 h-6 rounded-full bg-emerald-500/30 flex items-center justify-center">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    </div>
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                      <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+                    </div>
+                  )}
+                  <span className="text-sm font-medium text-foreground">
+                    {executionProgress >= 100 ? "Completado" : "Ejecutando flujo"}
+                  </span>
+                </div>
+                <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+                  {currentStep}/{totalSteps}
+                </Badge>
+              </div>
+              <Progress value={executionProgress} className="h-1.5 bg-muted" />
+              <div className="mt-2 flex items-center gap-2">
+                {currentStep > 0 && (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-xs text-muted-foreground">
+                      {executionProgress >= 100 
+                        ? "Todos los nodos procesados" 
+                        : `Procesando: ${project.nodes[Math.min(currentStep - 1, project.nodes.length - 1)]?.label || ""}`
+                      }
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           {showNotes && (
             <div 
